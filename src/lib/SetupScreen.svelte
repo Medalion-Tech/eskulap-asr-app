@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { invoke, Channel } from "@tauri-apps/api/core";
   import {
     screen,
@@ -8,10 +9,24 @@
     notes,
     templates,
   } from "./stores";
+  import HfLoginModal from "./HfLoginModal.svelte";
+  import LicenseAcceptModal from "./LicenseAcceptModal.svelte";
+
+  interface HfUser {
+    sub: string;
+    name: string;
+    preferred_username?: string | null;
+    email?: string | null;
+    picture?: string | null;
+  }
 
   let downloading = $state(false);
   let error = $state("");
   let llmEnabled = $state(true);
+  let hfUser = $state<HfUser | null>(null);
+  let checkingHf = $state(true);
+  let showLogin = $state(false);
+  let licenseRepoId = $state<string | null>(null);
 
   interface DlProgress {
     stage: string;
@@ -19,6 +34,17 @@
     total: number;
     percent: number;
   }
+
+  onMount(async () => {
+    try {
+      hfUser = await invoke<HfUser | null>("hf_current_user");
+    } catch (e) {
+      // Non-fatal — treat as logged out
+      hfUser = null;
+    } finally {
+      checkingHf = false;
+    }
+  });
 
   async function runDownloadStage(
     cmd: string,
@@ -33,6 +59,14 @@
     };
     await invoke(cmd, { onProgress });
     $downloadProgress = 100;
+  }
+
+  function parseGatedError(msg: string): { kind: string; repoId: string } | null {
+    // Backend returns "GATED_LICENSE_NOT_ACCEPTED:org/repo" or
+    // "HF_LOGIN_REQUIRED:org/repo" (wrapped in Tauri's "...: error message").
+    const m = msg.match(/(GATED_LICENSE_NOT_ACCEPTED|HF_LOGIN_REQUIRED):([\w\-./]+)/);
+    if (!m) return null;
+    return { kind: m[1], repoId: m[2] };
   }
 
   async function handleDownload() {
@@ -86,10 +120,34 @@
       $statusMessage = "";
       $screen = "main";
     } catch (e: any) {
-      error = e?.toString() || "Pobieranie nie powiodło się";
+      const msg = e?.toString() || "Pobieranie nie powiodło się";
+      const gated = parseGatedError(msg);
+      if (gated) {
+        $statusMessage = "";
+        downloading = false;
+        if (gated.kind === "HF_LOGIN_REQUIRED") {
+          showLogin = true;
+        } else {
+          licenseRepoId = gated.repoId;
+        }
+        return;
+      }
+      error = msg;
       $statusMessage = "";
       downloading = false;
     }
+  }
+
+  function onLoginSuccess(user: HfUser) {
+    hfUser = user;
+    showLogin = false;
+    // Auto-resume download attempt after successful login.
+    handleDownload();
+  }
+
+  function onLicenseRetry() {
+    licenseRepoId = null;
+    handleDownload();
   }
 </script>
 
@@ -131,6 +189,15 @@
       </label>
     {/if}
 
+    {#if !checkingHf && hfUser}
+      <div class="hf-status">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>Zalogowano jako <strong>{hfUser.preferred_username || hfUser.name}</strong></span>
+      </div>
+    {/if}
+
     <div class="action">
       {#if !downloading}
         <button class="btn btn-solid download-btn" onclick={handleDownload}>
@@ -163,6 +230,21 @@
     {/if}
   </div>
 </div>
+
+{#if showLogin}
+  <HfLoginModal
+    onSuccess={onLoginSuccess}
+    onClose={() => (showLogin = false)}
+  />
+{/if}
+
+{#if licenseRepoId}
+  <LicenseAcceptModal
+    repoId={licenseRepoId}
+    onRetry={onLicenseRetry}
+    onClose={() => (licenseRepoId = null)}
+  />
+{/if}
 
 <style>
   .setup {
@@ -239,6 +321,23 @@
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.02em;
+  }
+
+  .hf-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--accent-text);
+    padding: 4px 10px;
+    background: var(--accent-soft-bg);
+    border: 1px solid var(--accent-soft-border);
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .hf-status strong {
+    font-weight: 600;
   }
 
   .action {

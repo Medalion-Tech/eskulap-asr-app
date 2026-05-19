@@ -40,3 +40,8 @@ __pycache__
 # OS
 Thumbs.db
 .claude/
+
+# Env
+.env
+.env.local
+.playwright-mcp
