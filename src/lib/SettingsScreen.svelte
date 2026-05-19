@@ -2,8 +2,17 @@
   import { onMount } from "svelte";
   import { invoke, Channel } from "@tauri-apps/api/core";
   import { screen } from "./stores";
+  import HfLoginModal from "./HfLoginModal.svelte";
 
   type AsrStrategy = "greedy" | "beam_search";
+
+  interface HfUser {
+    sub: string;
+    name: string;
+    preferred_username?: string | null;
+    email?: string | null;
+    picture?: string | null;
+  }
 
   interface AsrSettings {
     language: string;
@@ -67,6 +76,9 @@
   let loading = $state(true);
   let error = $state("");
   let notice = $state("");
+  let hfUser = $state<HfUser | null>(null);
+  let hfBusy = $state(false);
+  let showHfLogin = $state(false);
 
   const dirty = $derived(
     saved && draft ? JSON.stringify(saved) !== JSON.stringify(draft) : false
@@ -81,12 +93,37 @@
       saved = await invoke<AppSettings>("get_settings");
       draft = clone(saved);
       llmModelVariants = await invoke<LlmModelVariant[]>("get_llm_model_variants");
+      try {
+        hfUser = await invoke<HfUser | null>("hf_current_user");
+      } catch {
+        hfUser = null;
+      }
     } catch (e) {
       error = String(e);
     } finally {
       loading = false;
     }
   });
+
+  async function hfLogout() {
+    if (!confirm("Wylogować z HuggingFace? Token zostanie usunięty z Keychain.")) return;
+    hfBusy = true;
+    try {
+      await invoke("hf_logout");
+      hfUser = null;
+      notice = "Wylogowano z HuggingFace.";
+    } catch (e) {
+      error = String(e);
+    } finally {
+      hfBusy = false;
+    }
+  }
+
+  function onHfLoginSuccess(user: HfUser) {
+    hfUser = user;
+    showHfLogin = false;
+    notice = `Zalogowano jako ${user.preferred_username || user.name}.`;
+  }
 
   async function save() {
     if (!draft) return;
@@ -198,6 +235,43 @@
           </span>
         </label>
 
+      </section>
+
+      <section class="section">
+        <h2>Konto HuggingFace</h2>
+        {#if hfUser}
+          <div class="hf-row">
+            <div class="hf-info">
+              {#if hfUser.picture}
+                <img class="hf-avatar" src={hfUser.picture} alt="" />
+              {:else}
+                <div class="hf-avatar hf-avatar-placeholder">
+                  {(hfUser.preferred_username || hfUser.name || "?").charAt(0).toUpperCase()}
+                </div>
+              {/if}
+              <div>
+                <div class="hf-name">{hfUser.preferred_username || hfUser.name}</div>
+                {#if hfUser.email}
+                  <div class="hf-email">{hfUser.email}</div>
+                {/if}
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick={hfLogout} disabled={hfBusy}>
+              Wyloguj
+            </button>
+          </div>
+          <p class="hf-hint">
+            Token przechowywany w macOS Keychain. Wymagany do pobierania
+            gated modeli (Eskulap ASR).
+          </p>
+        {:else}
+          <p class="hf-hint">
+            Niezalogowano. Wymagane do pobrania modelu ASR objętego licencją.
+          </p>
+          <button class="btn btn-outline btn-sm" onclick={() => (showHfLogin = true)}>
+            Zaloguj się przez HuggingFace
+          </button>
+        {/if}
       </section>
 
       <section class="section">
@@ -379,6 +453,13 @@
     </footer>
   {/if}
 </div>
+
+{#if showHfLogin}
+  <HfLoginModal
+    onSuccess={onHfLoginSuccess}
+    onClose={() => (showHfLogin = false)}
+  />
+{/if}
 
 <style>
   .settings {
@@ -670,6 +751,61 @@
 
   .notice {
     color: var(--accent-text);
+  }
+
+  .hf-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .hf-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .hf-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--gray-4);
+    flex-shrink: 0;
+  }
+
+  .hf-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .hf-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .hf-email {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .hf-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-top: 8px;
   }
 
   @media (max-width: 560px) {

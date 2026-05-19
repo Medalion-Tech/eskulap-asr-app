@@ -243,6 +243,11 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Baked into the binary by src-tauri/build.rs at compile time so the
+          # in-app OAuth flow can call HF without bundling a .env. Falls back to
+          # the placeholder if the secret is unset — OAuth disables itself and
+          # the manual-token path still works.
+          HF_OAUTH_CLIENT_ID: ${{ secrets.HF_OAUTH_CLIENT_ID }}
         with:
           tagName: ${{ steps.tag.outputs.TAG }}
           releaseName: 'Eskulap ASR ${{ steps.tag.outputs.TAG }}'

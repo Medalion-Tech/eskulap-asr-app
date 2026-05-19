@@ -23,11 +23,18 @@ pub fn models_dir(app: &tauri::AppHandle) -> PathBuf {
     dir
 }
 
+/// Sentinel error prefix returned when the HF download is rejected because
+/// the user is not authenticated or has not accepted the gated model license.
+/// The wrapping module (whisper/llm) maps this to a structured error with
+/// the repo_id so the frontend can show the right UI.
+pub const ERR_HF_AUTH_REQUIRED: &str = "HF_AUTH_REQUIRED";
+
 async fn download_to(
     url: &str,
     dest: &Path,
     stage: &str,
     on_progress: &Channel<DownloadProgress>,
+    auth_token: Option<&str>,
 ) -> Result<PathBuf, String> {
     if dest.exists() {
         return Ok(dest.to_path_buf());
@@ -39,14 +46,21 @@ async fn download_to(
     let partial = dest.with_extension("partial");
 
     let client = reqwest::Client::new();
-    let resp = client
-        .get(url)
+    let mut req = client.get(url);
+    if let Some(token) = auth_token {
+        req = req.bearer_auth(token);
+    }
+    let resp = req
         .send()
         .await
         .map_err(|e| format!("Download failed: {}", e))?;
 
-    if !resp.status().is_success() {
-        return Err(format!("Download failed with status: {}", resp.status()));
+    let status = resp.status();
+    if !status.is_success() {
+        if status.as_u16() == 401 || status.as_u16() == 403 {
+            return Err(format!("{}:{}", ERR_HF_AUTH_REQUIRED, status.as_u16()));
+        }
+        return Err(format!("Download failed with status: {}", status));
     }
 
     let total = resp.content_length().unwrap_or(0);
@@ -95,6 +109,7 @@ pub mod whisper {
         "https://huggingface.co/lion-ai/eskulap-asr-turbo-beta/resolve/main/ggml-model-q8_0.bin";
     pub const MODEL_FILENAME: &str = "eskulap-asr-turbo-q8.bin";
     pub const STAGE: &str = "whisper";
+    pub const REPO_ID: &str = "lion-ai/eskulap-asr-turbo-beta";
 
     pub fn model_path(app: &tauri::AppHandle) -> PathBuf {
         models_dir(app).join(MODEL_FILENAME)
@@ -109,7 +124,22 @@ pub mod whisper {
         on_progress: &Channel<DownloadProgress>,
     ) -> Result<PathBuf, String> {
         let dest = model_path(app);
-        download_to(MODEL_URL, &dest, STAGE, on_progress).await
+        let token = crate::hf_auth::load_token();
+        match download_to(MODEL_URL, &dest, STAGE, on_progress, token.as_deref()).await {
+            Err(e) if e.starts_with(ERR_HF_AUTH_REQUIRED) => {
+                // Either no token or token lacks gated-repos access for this repo.
+                // Frontend uses the prefix + repo_id to show the right flow:
+                // - no token → HfLoginModal
+                // - has token but 403 → LicenseAcceptModal
+                let kind = if token.is_some() {
+                    "GATED_LICENSE_NOT_ACCEPTED"
+                } else {
+                    "HF_LOGIN_REQUIRED"
+                };
+                Err(format!("{}:{}", kind, REPO_ID))
+            }
+            other => other,
+        }
     }
 }
 
@@ -326,7 +356,26 @@ pub mod llm {
     ) -> Result<PathBuf, String> {
         let def = variant(id).ok_or_else(|| format!("Unknown LLM model variant: {}", id))?;
         let dest = canonical_path(app, def);
-        download_to(&url_for(def), &dest, STAGE, on_progress).await
+        let url = url_for(def);
+
+        // Gemma is a public repo. We pass the token if available for higher
+        // HF rate limits, but a stale/revoked token must NOT block the
+        // download — fall back to an anonymous request on 401/403.
+        let token = crate::hf_auth::load_token();
+        if let Some(t) = token.as_deref() {
+            match download_to(&url, &dest, STAGE, on_progress, Some(t)).await {
+                Ok(p) => return Ok(p),
+                Err(e) if e.starts_with(ERR_HF_AUTH_REQUIRED) => {
+                    log::warn!(
+                        "LLM download rejected with stored token; retrying anonymously"
+                    );
+                    // No partial file is created on auth failure (status is
+                    // checked before any write), so retry is clean.
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        download_to(&url, &dest, STAGE, on_progress, None).await
     }
 
     pub fn delete_variant(app: &tauri::AppHandle, id: &str) -> Result<bool, String> {
