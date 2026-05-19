@@ -45,7 +45,10 @@ jobs:
             label: windows-x64-cpu
             features: accel-cpu
             args: '--features accel-cpu'
-          - platform: windows-latest
+          # CUDA 12.5.x supports Visual Studio 2017-2022. GitHub's
+          # windows-latest currently resolves to a VS 2026 image, which nvcc
+          # rejects during CMake compiler detection.
+          - platform: windows-2022
             target: x86_64-pc-windows-msvc
             label: windows-x64-cuda
             features: accel-cuda
