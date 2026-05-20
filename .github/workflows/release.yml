@@ -330,3 +330,68 @@ jobs:
           path: |
             src-tauri/target/**/*.log
           retention-days: 7
+
+  # Prepend an auto-generated changelog (commits + PRs since the previous tag)
+  # to the static install instructions written by tauri-action. Runs once after
+  # the matrix builds, even if some platform jobs failed — partial releases
+  # (e.g. CUDA broken) still get useful release notes.
+  update-release-notes:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Determine tag
+        id: tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "TAG=${{ github.event.inputs.tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "TAG=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Generate and prepend auto release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.TAG }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Wait briefly for tauri-action to create the release if a matrix
+          # job is still finalizing it (rare, but cheap to guard).
+          for i in $(seq 1 6); do
+            if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+              break
+            fi
+            echo "Release $TAG not yet published, waiting…"
+            sleep 10
+          done
+
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG never appeared — all builds must have failed before publishing. Skipping notes update."
+            exit 0
+          fi
+
+          # Auto-generated notes summarize commits + PRs since the previous tag.
+          AUTO_NOTES=$(gh api -X POST "repos/$REPO/releases/generate-notes" \
+            -f tag_name="$TAG" \
+            --jq '.body')
+
+          # Existing body = install instructions baked into the workflow.
+          CURRENT_BODY=$(gh release view "$TAG" --repo "$REPO" --json body --jq '.body')
+
+          # Combine: changelog first (what's new for the user), then install
+          # instructions (how to actually get it running).
+          {
+            printf '## Co nowego\n\n'
+            printf '%s\n\n' "$AUTO_NOTES"
+            printf -- '---\n\n'
+            printf '%s\n' "$CURRENT_BODY"
+          } > /tmp/release-notes.md
+
+          gh release edit "$TAG" --repo "$REPO" --notes-file /tmp/release-notes.md
+          echo "Release $TAG notes updated."
