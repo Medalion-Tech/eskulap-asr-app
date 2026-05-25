@@ -65,12 +65,43 @@ python scripts/convert-model.py
 
 Then upload the resulting `ggml-model-q8_0.bin` to the HuggingFace repo.
 
+## Web variant
+
+A lightweight web variant lives under `web/` and runs as a standalone HTTP
+server (`src-tauri/src/bin/server.rs`) that reuses the same Rust core
+(`whisper_engine`, `settings`) as the desktop app. The
+browser captures audio via `MediaRecorder`, resamples to 16 kHz mono WAV,
+and POSTs to `/api/transcribe`.
+
+Scope is intentionally minimal: record → transcribe → copy. Notes, templates,
+LLM formatting, HF auth and settings UI stay desktop-only.
+
+### Run
+
+```bash
+npm --prefix web install
+npm --prefix web run build
+cargo build --release --bin server --features accel-metal
+ESKULAP_MODEL_PATH=~/.cache/eskulap-asr/models/eskulap-asr-turbo-q8.bin \
+  ./src-tauri/target/release/server
+```
+
+Environment variables:
+
+- `ESKULAP_PORT` (default `8089`)
+- `ESKULAP_MODEL_PATH` (default `~/.cache/eskulap-asr/models/eskulap-asr-turbo-q8.bin`)
+- `ESKULAP_WEB_DIR` (default `<repo>/web/dist`)
+
+The server serves the static frontend from `web/dist/` at `/` and exposes
+`GET /api/info` plus `POST /api/transcribe` (body: `audio/wav`, max 50 MB).
+
 ## Tech Stack
 
 - **Tauri 2.0** — lightweight desktop framework
 - **whisper-rs** — Rust bindings for whisper.cpp
 - **Svelte 5** — reactive UI
-- **cpal** — cross-platform audio recording
+- **cpal** — cross-platform audio recording (desktop)
+- **axum** — HTTP server for the web variant
 
 ## License
 
