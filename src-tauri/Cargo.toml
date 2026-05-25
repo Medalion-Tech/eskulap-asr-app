@@ -11,6 +11,10 @@ rust-version = "1.77.2"
 name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[[bin]]
+name = "server"
+path = "src/bin/server.rs"
+
 [features]
 default = []
 accel-metal  = ["whisper-rs/metal",  "llama-cpp-4/metal"]
@@ -56,6 +60,12 @@ whisper-rs = { version = "0.16" }
 llama-cpp-4 = { version = "0.2.46", default-features = false }
 num_cpus = "1.16"
 sysinfo = { version = "0.32", default-features = false, features = ["system"] }
+
+# Web server bin: axum + tower-http for static file serving.
+axum = "0.7"
+tower-http = { version = "0.6", features = ["fs", "limit", "trace", "cors"] }
+dirs = "5"
+env_logger = "0.11"
 
 # NOTE: mimalloc (was: target.cfg(windows).dependencies) removed in v0.3.14.
 # On Windows with profile.release.lto = "fat", mimalloc-override's forced

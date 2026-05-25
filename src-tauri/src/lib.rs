@@ -9,9 +9,9 @@ mod memory_monitor;
 mod model_manager;
 mod notes;
 mod recorder;
-mod settings;
+pub mod settings;
 mod templates;
-mod whisper_engine;
+pub mod whisper_engine;
 
 use commands::{
     AudioLevelState, KvCacheState, LlmState, NotesState, RecorderState, TemplatesState,
