@@ -117,25 +117,32 @@
     if (active) {
       displayed = new Float32Array(BAR_COUNT);
       rafId = requestAnimationFrame(tick);
-    } else {
-      const fadeEnd = setInterval(() => {
-        let anyAlive = false;
-        for (let i = 0; i < BAR_COUNT; i++) {
-          displayed[i] *= 0.82;
-          if (displayed[i] > 0.01) anyAlive = true;
+      return () => {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
         }
-        draw();
-        if (!anyAlive) {
-          clearInterval(fadeEnd);
-          displayed = new Float32Array(BAR_COUNT);
-          draw();
-        }
-      }, 30);
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
+      };
     }
+
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    const fadeEnd = setInterval(() => {
+      let anyAlive = false;
+      for (let i = 0; i < BAR_COUNT; i++) {
+        displayed[i] *= 0.82;
+        if (displayed[i] > 0.01) anyAlive = true;
+      }
+      draw();
+      if (!anyAlive) {
+        clearInterval(fadeEnd);
+        displayed = new Float32Array(BAR_COUNT);
+        draw();
+      }
+    }, 30);
+    return () => clearInterval(fadeEnd);
   });
 
   onDestroy(() => {

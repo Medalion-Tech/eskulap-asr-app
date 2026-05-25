@@ -24,7 +24,8 @@ use axum::{
 };
 use serde::Serialize;
 use tokio::sync::Mutex;
-use tower_http::cors::CorsLayer;
+use axum::http::{header, HeaderValue, Method};
+use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
@@ -166,6 +167,20 @@ fn decode_wav_16k_mono(bytes: &[u8]) -> Result<Vec<f32>, String> {
     let mut reader = hound::WavReader::new(Cursor::new(bytes))
         .map_err(|e| format!("WAV header invalid: {e}"))?;
     let spec = reader.spec();
+
+    // Validate header fields up front — these come from an untrusted client,
+    // and bad values would otherwise drive division-by-zero, bit-shift UB,
+    // or huge allocations on a public endpoint.
+    if spec.channels == 0 || spec.channels > 8 {
+        return Err(format!("Unsupported channel count: {}", spec.channels));
+    }
+    if spec.sample_rate == 0 || spec.sample_rate > 192_000 {
+        return Err(format!("Unsupported sample rate: {}", spec.sample_rate));
+    }
+    if !matches!(spec.bits_per_sample, 8 | 16 | 24 | 32) {
+        return Err(format!("Unsupported bit depth: {}", spec.bits_per_sample));
+    }
+
     let channels = spec.channels as usize;
     let sample_rate = spec.sample_rate as usize;
 
@@ -194,6 +209,10 @@ fn decode_wav_16k_mono(bytes: &[u8]) -> Result<Vec<f32>, String> {
             .collect()
     };
 
+    if mono.is_empty() {
+        return Err("WAV contains no audio samples".into());
+    }
+
     // Resample to 16k if needed (linear).
     if sample_rate == 16_000 {
         Ok(mono)
@@ -211,6 +230,40 @@ fn decode_wav_16k_mono(bytes: &[u8]) -> Result<Vec<f32>, String> {
         }
         Ok(out)
     }
+}
+
+/// Build a CORS layer. By default only same-origin and the local Vite dev
+/// server are allowed; set `ESKULAP_ALLOWED_ORIGINS` to a comma-separated
+/// list (e.g. `https://asr.medalion.app,http://localhost:5174`) to override.
+/// Special value `*` enables permissive CORS (use only for local testing).
+fn build_cors_layer() -> CorsLayer {
+    let raw = std::env::var("ESKULAP_ALLOWED_ORIGINS").unwrap_or_default();
+
+    if raw.trim() == "*" {
+        log::warn!("CORS: permissive (any origin) — set ESKULAP_ALLOWED_ORIGINS to lock down");
+        return CorsLayer::permissive();
+    }
+
+    let origins: Vec<HeaderValue> = if raw.trim().is_empty() {
+        ["http://localhost:5174", "http://127.0.0.1:5174"]
+            .into_iter()
+            .filter_map(|s| s.parse().ok())
+            .collect()
+    } else {
+        raw.split(',')
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse::<HeaderValue>().ok())
+            .collect()
+    };
+
+    log::info!("CORS allowed origins: {:?}", origins);
+
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
+        .allow_headers([header::CONTENT_TYPE])
+        .allow_credentials(false)
 }
 
 #[tokio::main]
@@ -250,7 +303,7 @@ async fn main() {
 
     let app = app
         .layer(RequestBodyLimitLayer::new(MAX_AUDIO_BYTES))
-        .layer(CorsLayer::permissive())
+        .layer(build_cors_layer())
         .layer(TraceLayer::new_for_http())
         .with_state(state);
 

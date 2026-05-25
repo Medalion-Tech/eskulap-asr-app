@@ -64,11 +64,10 @@ export async function startRecording(): Promise<RecorderHandle> {
           const arrayBuf = await blob.arrayBuffer();
           const decodeCtx = new AudioContext();
           const decoded = await decodeCtx.decodeAudioData(arrayBuf);
-          decodeCtx.close().catch(() => {});
 
           const monoLen = decoded.length;
-          const offline = new OfflineAudioContext(1, monoLen, decoded.sampleRate);
-          const monoBuf = offline.createBuffer(1, monoLen, decoded.sampleRate);
+          // Reuse decodeCtx for buffer creation (avoids an orphan OfflineAudioContext).
+          const monoBuf = decodeCtx.createBuffer(1, monoLen, decoded.sampleRate);
           const out = monoBuf.getChannelData(0);
           if (decoded.numberOfChannels === 1) {
             out.set(decoded.getChannelData(0));
@@ -77,7 +76,9 @@ export async function startRecording(): Promise<RecorderHandle> {
             const r = decoded.getChannelData(1);
             for (let i = 0; i < out.length; i++) out[i] = (l[i] + r[i]) * 0.5;
           }
-          // Now resample to 16 kHz using a separate OfflineAudioContext.
+          await decodeCtx.close().catch(() => {});
+
+          // Resample to 16 kHz via OfflineAudioContext (closed implicitly after startRendering).
           const resampledLen = Math.ceil((monoLen * TARGET_RATE) / decoded.sampleRate);
           const resampler = new OfflineAudioContext(1, resampledLen, TARGET_RATE);
           const src = resampler.createBufferSource();

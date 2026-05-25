@@ -10,10 +10,23 @@
 
   let info: ServerInfo | null = $state(null);
 
+  function isServerInfo(x: unknown): x is ServerInfo {
+    return (
+      typeof x === "object" &&
+      x !== null &&
+      typeof (x as ServerInfo).version === "string" &&
+      typeof (x as ServerInfo).backend === "string" &&
+      typeof (x as ServerInfo).model_ready === "boolean" &&
+      typeof (x as ServerInfo).model_loaded === "boolean"
+    );
+  }
+
   onMount(async () => {
     try {
       const r = await fetch("/api/info");
-      info = await r.json();
+      if (!r.ok) return;
+      const body: unknown = await r.json();
+      if (isServerInfo(body)) info = body;
     } catch {
       // ignore — Recorder will surface the error
     }
@@ -22,7 +35,7 @@
   const isGpu = $derived(
     info?.backend === "metal" || info?.backend === "vulkan" || info?.backend === "cuda",
   );
-  const backendLabel = $derived(info ? info.backend.toUpperCase() : "");
+  const backendLabel = $derived(info?.backend ? info.backend.toUpperCase() : "");
 </script>
 
 <header class="app-header">

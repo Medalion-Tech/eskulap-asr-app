@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import Waveform from "./Waveform.svelte";
   import { startRecording, type RecorderHandle } from "./audio";
 
@@ -90,6 +91,18 @@
       isTranscribing = false;
     }
   }
+
+  onDestroy(() => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    // Stop the underlying MediaRecorder + tracks if recording was in flight.
+    if (session) {
+      session.stop().catch(() => {});
+      session = null;
+    }
+  });
 </script>
 
 <section class="recorder">

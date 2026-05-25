@@ -69,7 +69,7 @@ Then upload the resulting `ggml-model-q8_0.bin` to the HuggingFace repo.
 
 A lightweight web variant lives under `web/` and runs as a standalone HTTP
 server (`src-tauri/src/bin/server.rs`) that reuses the same Rust core
-(`whisper_engine`, `model_manager`, `settings`) as the desktop app. The
+(`whisper_engine`, `settings`) as the desktop app. The
 browser captures audio via `MediaRecorder`, resamples to 16 kHz mono WAV,
 and POSTs to `/api/transcribe`.
 
