@@ -262,7 +262,7 @@
           </div>
           <p class="hf-hint">
             Token przechowywany w macOS Keychain. Wymagany do pobierania
-            gated modeli (Eskulap ASR).
+            gated modeli (VoxMedic).
           </p>
         {:else}
           <p class="hf-hint">

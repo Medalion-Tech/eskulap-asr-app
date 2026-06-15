@@ -1,6 +1,6 @@
-# Eskulap ASR
+# VoxMedic
 
-Desktop application for Polish medical speech recognition, powered by the [lion-ai/eskulap-asr-turbo-beta](https://huggingface.co/lion-ai/eskulap-asr-turbo-beta) model.
+Desktop application for Polish medical speech recognition, powered by the [lion-ai/VoxMedic-turbo-beta](https://huggingface.co/lion-ai/VoxMedic-turbo-beta) model.
 
 ## Features
 
@@ -16,18 +16,18 @@ Download the latest release from the [Releases](../../releases) page:
 
 - **macOS**: Download the `.dmg` file, open it, drag the app to Applications.
   - The app is ad-hoc signed (no paid Apple Developer certificate), so
-    Gatekeeper shows *"Eskulap ASR could not be opened — Apple cannot verify..."*
+    Gatekeeper shows *"VoxMedic could not be opened — Apple cannot verify..."*
     on first launch.
   - **Fix (one command in Terminal):**
     ```bash
-    sudo xattr -cr "/Applications/Eskulap ASR.app"
+    sudo xattr -cr "/Applications/VoxMedic.app"
     ```
     This strips the `com.apple.quarantine` attribute macOS stamps on any file
     downloaded from the internet. After running it, launch normally from
     Launchpad / Applications.
   - On macOS Sequoia (15+) that alone may not suffice — instead open
     **System Settings → Privacy & Security**, scroll to the bottom, and click
-    **"Open Anyway"** next to the block notice for Eskulap ASR.
+    **"Open Anyway"** next to the block notice for VoxMedic.
 - **Windows**: Download the `.exe` installer and run it.
   - Click "More info" > "Run anyway" if SmartScreen appears.
 
@@ -82,15 +82,15 @@ LLM formatting, HF auth and settings UI stay desktop-only.
 npm --prefix web install
 npm --prefix web run build
 cargo build --release --bin server --features accel-metal
-ESKULAP_MODEL_PATH=~/.cache/eskulap-asr/models/eskulap-asr-turbo-q8.bin \
+VOXMEDIC_MODEL_PATH=~/.cache/voxmedic/models/voxmedic-turbo-q8.bin \
   ./src-tauri/target/release/server
 ```
 
 Environment variables:
 
-- `ESKULAP_PORT` (default `8089`)
-- `ESKULAP_MODEL_PATH` (default `~/.cache/eskulap-asr/models/eskulap-asr-turbo-q8.bin`)
-- `ESKULAP_WEB_DIR` (default `<repo>/web/dist`)
+- `VOXMEDIC_PORT` (default `8089`)
+- `VOXMEDIC_MODEL_PATH` (default `~/.cache/voxmedic/models/voxmedic-turbo-q8.bin`)
+- `VOXMEDIC_WEB_DIR` (default `<repo>/web/dist`)
 
 The server serves the static frontend from `web/dist/` at `/` and exposes
 `GET /api/info` plus `POST /api/transcribe` (body: `audio/wav`, max 50 MB).

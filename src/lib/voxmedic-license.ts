@@ -1,10 +1,10 @@
-// Medalion Eskulap-ASR Community License v1.0
+// Medalion VoxMedic Community License v1.0
 // Pełna treść licencji wyświetlana w LicenseAcceptModal pod „Pełna treść licencji".
 // Formalna akceptacja prawna następuje na stronie HuggingFace przy „Agree and access repository".
 
-export const ESKULAP_LICENSE_NAME = "Medalion Eskulap-ASR Community License v1.0";
+export const VOXMEDIC_LICENSE_NAME = "Medalion VoxMedic Community License v1.0";
 
-export const ESKULAP_LICENSE_FULL_TEXT = `Medalion Eskulap-ASR Community License v1.0
+export const VOXMEDIC_LICENSE_FULL_TEXT = `Medalion VoxMedic Community License v1.0
 
 Data wejścia w życie: 12 maja 2026 r.
 
@@ -19,7 +19,7 @@ NIP: 5783174752
 REGON: 540431791
 Kontakt licencyjny: kontakt@medalion.tech
 
-Niniejsza licencja określa warunki korzystania z modelu Eskulap-ASR oraz powiązanych materiałów udostępnionych przez Licencjodawcę. Jest to licencja społecznościowa, bezpłatna dla badań, zastosowań prywatnych, zastosowań niekomercyjnych oraz ograniczonego użycia komercyjnego przez mniejsze podmioty.
+Niniejsza licencja określa warunki korzystania z modelu VoxMedic oraz powiązanych materiałów udostępnionych przez Licencjodawcę. Jest to licencja społecznościowa, bezpłatna dla badań, zastosowań prywatnych, zastosowań niekomercyjnych oraz ograniczonego użycia komercyjnego przez mniejsze podmioty.
 
 1. Definicje
 
@@ -27,7 +27,7 @@ Niniejsza licencja określa warunki korzystania z modelu Eskulap-ASR oraz powią
 
 1.2. „Ty", „Ciebie" lub „Licencjobiorca" oznacza osobę fizyczną, osobę prawną albo inną jednostkę organizacyjną, która uzyskuje dostęp do Materiałów Modelu, pobiera je, kopiuje, używa, modyfikuje, dystrybuuje lub w inny sposób z nich korzysta.
 
-1.3. „Model" oznacza model automatycznego rozpoznawania mowy Eskulap-ASR, w tym jego wagi, parametry, pliki konfiguracyjne, procesory, tokenizery, pliki pomocnicze oraz inne elementy techniczne udostępnione przez Licencjodawcę.
+1.3. „Model" oznacza model automatycznego rozpoznawania mowy VoxMedic, w tym jego wagi, parametry, pliki konfiguracyjne, procesory, tokenizery, pliki pomocnicze oraz inne elementy techniczne udostępnione przez Licencjodawcę.
 
 1.4. „Materiały Modelu" oznaczają Model, dokumentację, kartę modelu, przykłady użycia, skrypty ewaluacyjne oraz inne materiały udostępnione przez Licencjodawcę razem z Modelem. Materiały Modelu nie obejmują zbiorów danych treningowych, walidacyjnych ani testowych, chyba że zostały wyraźnie udostępnione przez Licencjodawcę na podstawie odrębnej licencji.
 
@@ -96,7 +96,7 @@ b) zaprzestaniesz Użycia Komercyjnego Modelu, Materiałów Modelu i Modeli Poch
 5.4. Jeżeli dystrybuujesz Model Pochodny, musisz:
 
 a) dołączyć kopię niniejszej licencji;
-b) wskazać, że Model Pochodny został utworzony na podstawie Modelu Eskulap-ASR;
+b) wskazać, że Model Pochodny został utworzony na podstawie Modelu VoxMedic;
 c) wskazać istotne modyfikacje, jeżeli zostały dokonane;
 d) zachować informacje o prawach autorskich, informacje licencyjne i notices dołączone do Materiałów Modelu;
 e) nie sugerować, że Model Pochodny został zatwierdzony, certyfikowany, wspierany lub rekomendowany przez Licencjodawcę, chyba że Licencjodawca wyraził na to pisemną zgodę.
@@ -117,7 +117,7 @@ e) nie sugerować, że Model Pochodny został zatwierdzony, certyfikowany, wspie
 
 7.2. Przy każdej dystrybucji Materiałów Modelu lub Modelu Pochodnego musisz dołączyć kopię niniejszej licencji oraz następującą informację:
 
-„Ten model wykorzystuje lub jest oparty na Eskulap-ASR udostępnionym przez Medalion Technology P.S.A. na podstawie Medalion Eskulap-ASR Community License v1.0."
+„Ten model wykorzystuje lub jest oparty na VoxMedic udostępnionym przez Medalion Technology P.S.A. na podstawie Medalion VoxMedic Community License v1.0."
 
 7.3. Nie możesz usuwać, ukrywać ani modyfikować informacji o prawach autorskich, informacji licencyjnych, notices, disclaimers ani innych oznaczeń prawnych dołączonych do Materiałów Modelu.
 
@@ -161,7 +161,7 @@ g) naruszania praw własności intelektualnej, praw do baz danych, tajemnic prze
 
 11. Znaki towarowe i oznaczenia
 
-11.1. Niniejsza licencja nie udziela żadnych praw do używania nazw, znaków towarowych, logo, domen, nazw handlowych ani innych oznaczeń Licencjodawcy, w tym oznaczeń „Medalion", „Medalion Technology", „Eskulap" i „Eskulap-ASR", z wyjątkiem zwykłego, zgodnego z prawdą wskazania pochodzenia Modelu zgodnie z punktem 7.
+11.1. Niniejsza licencja nie udziela żadnych praw do używania nazw, znaków towarowych, logo, domen, nazw handlowych ani innych oznaczeń Licencjodawcy, w tym oznaczeń „Medalion", „Medalion Technology", „VoxMedic" i „VoxMedic", z wyjątkiem zwykłego, zgodnego z prawdą wskazania pochodzenia Modelu zgodnie z punktem 7.
 
 11.2. Nie możesz sugerować, że Licencjodawca sponsoruje, popiera, certyfikuje, zatwierdza lub rekomenduje Ciebie, Twój produkt, Twoją usługę, Twój Model Pochodny albo Twoje Wyniki, chyba że Licencjodawca wyraził na to uprzednią pisemną zgodę.
 

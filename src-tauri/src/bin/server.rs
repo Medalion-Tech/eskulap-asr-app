@@ -1,12 +1,12 @@
-//! Standalone HTTP server exposing Eskulap's whisper transcription over the
+//! Standalone HTTP server exposing VoxMedic's whisper transcription over the
 //! network. Shares the `WhisperEngine` core with the Tauri desktop app; this
 //! bin is the entry point for the web variant served behind a Cloudflare
 //! tunnel as `asr.medalion.app`.
 //!
 //! Env:
-//!   ESKULAP_PORT       (default 8089)
-//!   ESKULAP_MODEL_PATH (default ~/.cache/eskulap-asr/models/eskulap-asr-turbo-q8.bin)
-//!   ESKULAP_WEB_DIR    (default ../../web/dist relative to bin)
+//!   VOXMEDIC_PORT       (default 8089)
+//!   VOXMEDIC_MODEL_PATH (default ~/.cache/voxmedic/models/voxmedic-turbo-q8.bin)
+//!   VOXMEDIC_WEB_DIR    (default ../../web/dist relative to bin)
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -51,15 +51,15 @@ fn backend_label() -> &'static str {
 }
 
 fn default_model_path() -> PathBuf {
-    if let Ok(p) = std::env::var("ESKULAP_MODEL_PATH") {
+    if let Ok(p) = std::env::var("VOXMEDIC_MODEL_PATH") {
         return PathBuf::from(p);
     }
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
-    home.join(".cache/eskulap-asr/models/eskulap-asr-turbo-q8.bin")
+    home.join(".cache/voxmedic/models/voxmedic-turbo-q8.bin")
 }
 
 fn default_web_dir() -> PathBuf {
-    if let Ok(p) = std::env::var("ESKULAP_WEB_DIR") {
+    if let Ok(p) = std::env::var("VOXMEDIC_WEB_DIR") {
         return PathBuf::from(p);
     }
     let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("."));
@@ -233,14 +233,14 @@ fn decode_wav_16k_mono(bytes: &[u8]) -> Result<Vec<f32>, String> {
 }
 
 /// Build a CORS layer. By default only same-origin and the local Vite dev
-/// server are allowed; set `ESKULAP_ALLOWED_ORIGINS` to a comma-separated
+/// server are allowed; set `VOXMEDIC_ALLOWED_ORIGINS` to a comma-separated
 /// list (e.g. `https://asr.medalion.app,http://localhost:5174`) to override.
 /// Special value `*` enables permissive CORS (use only for local testing).
 fn build_cors_layer() -> CorsLayer {
-    let raw = std::env::var("ESKULAP_ALLOWED_ORIGINS").unwrap_or_default();
+    let raw = std::env::var("VOXMEDIC_ALLOWED_ORIGINS").unwrap_or_default();
 
     if raw.trim() == "*" {
-        log::warn!("CORS: permissive (any origin) — set ESKULAP_ALLOWED_ORIGINS to lock down");
+        log::warn!("CORS: permissive (any origin) — set VOXMEDIC_ALLOWED_ORIGINS to lock down");
         return CorsLayer::permissive();
     }
 
@@ -273,7 +273,7 @@ async fn main() {
     let model_path = default_model_path();
     let web_dir = default_web_dir();
     let backend = backend_label();
-    let port: u16 = std::env::var("ESKULAP_PORT")
+    let port: u16 = std::env::var("VOXMEDIC_PORT")
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(8089);

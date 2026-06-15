@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Convert lion-ai/eskulap-asr-turbo-beta from HuggingFace to GGML format,
+Convert lion-ai/VoxMedic-turbo-beta from HuggingFace to GGML format,
 then quantize to Q8_0 for use with whisper.cpp / whisper-rs.
 
 Prerequisites:
@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODEL_ID = "lion-ai/eskulap-asr-turbo-beta"
+MODEL_ID = "lion-ai/VoxMedic-turbo-beta"
 WHISPER_CPP_DIR = Path("whisper.cpp")
 OUTPUT_DIR = Path("output")
 

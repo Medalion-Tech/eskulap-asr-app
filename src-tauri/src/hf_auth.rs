@@ -34,7 +34,7 @@ pub const HF_USERINFO_URL: &str = "https://huggingface.co/oauth/userinfo";
 pub const HF_SCOPES: &str = "openid profile email gated-repos";
 pub const HF_WHOAMI_URL: &str = "https://huggingface.co/api/whoami-v2";
 
-pub const KEYCHAIN_SERVICE: &str = "com.lionai.eskulap-asr";
+pub const KEYCHAIN_SERVICE: &str = "com.lionai.voxmedic";
 pub const KEYCHAIN_ACCOUNT: &str = "huggingface_oauth_token";
 
 const CALLBACK_TIMEOUT_SECS: u64 = 300;
@@ -227,7 +227,7 @@ fn render_callback_page(params: &HashMap<String, String>, expected_state: &str) 
     if let Some(err) = params.get("error") {
         return (
             format!(
-                "<!doctype html><html><head><meta charset=utf-8><title>Eskulap ASR</title>\
+                "<!doctype html><html><head><meta charset=utf-8><title>VoxMedic</title>\
                 <style>body{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;\
                 background:#fafafa;color:#111;display:flex;align-items:center;justify-content:center;\
                 height:100vh;margin:0}}.card{{max-width:420px;text-align:center;padding:32px;\
@@ -257,14 +257,14 @@ fn render_callback_page(params: &HashMap<String, String>, expected_state: &str) 
         );
     }
     (
-        "<!doctype html><html><head><meta charset=utf-8><title>Eskulap ASR</title>\
+        "<!doctype html><html><head><meta charset=utf-8><title>VoxMedic</title>\
         <style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;\
         background:#fafafa;color:#111;display:flex;align-items:center;justify-content:center;\
         height:100vh;margin:0}.card{max-width:420px;text-align:center;padding:32px;\
         background:#fff;border:1px solid #e5e5e5;border-radius:12px}h2{margin:0 0 12px;\
         color:#16a34a}p{color:#555;line-height:1.5}</style></head>\
         <body><div class=card><h2>Zalogowano</h2>\
-        <p>Możesz zamknąć tę kartę i wrócić do aplikacji Eskulap ASR.</p></div>\
+        <p>Możesz zamknąć tę kartę i wrócić do aplikacji VoxMedic.</p></div>\
         <script>setTimeout(()=>window.close(),1500)</script></body></html>"
             .to_string(),
         true,

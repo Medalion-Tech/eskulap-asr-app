@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Eskulap ASR",
-  "version": "0.4.5",
-  "identifier": "com.lionai.eskulap-asr",
+  "productName": "VoxMedic",
+  "version": "0.5.0",
+  "identifier": "com.lionai.voxmedic",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Eskulap ASR",
+        "title": "VoxMedic",
         "width": 720,
         "height": 720,
         "minWidth": 480,

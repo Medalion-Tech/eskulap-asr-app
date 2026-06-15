@@ -10,7 +10,7 @@
     ms: number;
   }
 
-  const STORAGE_KEY = "eskulap.web.notes.v1";
+  const STORAGE_KEY = "voxmedic.web.notes.v1";
 
   function loadNotes(): Note[] {
     try {
