@@ -1,7 +1,7 @@
 [package]
-name = "eskulap-asr"
-version = "0.4.5"
-description = "Desktop wrapper for Eskulap ASR medical speech recognition"
+name = "voxmedic"
+version = "0.5.0"
+description = "Desktop wrapper for VoxMedic medical speech recognition"
 authors = ["Lion AI"]
 license = "Apache-2.0"
 edition = "2021"

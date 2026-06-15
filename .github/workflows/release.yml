@@ -253,18 +253,18 @@ jobs:
           HF_OAUTH_CLIENT_ID: ${{ secrets.HF_OAUTH_CLIENT_ID }}
         with:
           tagName: ${{ steps.tag.outputs.TAG }}
-          releaseName: 'Eskulap ASR ${{ steps.tag.outputs.TAG }}'
+          releaseName: 'VoxMedic ${{ steps.tag.outputs.TAG }}'
           releaseBody: |
             ## Instalacja
 
             ### Windows
 
-            - **Eskulap ASR (CPU)** — `Eskulap.ASR_<ver>_x64-setup.exe` (fallback uniwersalny)
+            - **VoxMedic (CPU)** — `VoxMedic_<ver>_x64-setup.exe` (fallback uniwersalny)
               Działa na każdym komputerze, nie wymaga GPU. Najwolniejszy wariant.
-            - **Eskulap ASR (Vulkan)** — `Eskulap.ASR..Vulkan.._<ver>_x64-setup.exe` (**zalecany dla większości**)
+            - **VoxMedic (Vulkan)** — `VoxMedic..Vulkan.._<ver>_x64-setup.exe` (**zalecany dla większości**)
               Akceleracja GPU działa na NVIDIA (GTX 9xx+), AMD Radeon (RX 5xx+), Intel Arc/Iris Xe.
               Wymaga tylko aktualnego sterownika GPU (vulkan-1.dll jest w Windows 10 1809+).
-            - **Eskulap ASR CUDA** — `Eskulap.ASR..CUDA.._<ver>_x64-setup.exe`
+            - **VoxMedic CUDA** — `VoxMedic..CUDA.._<ver>_x64-setup.exe`
               Najszybszy wariant dla nowszych NVIDIA (GTX 10xx i nowsze).
               Wymaga aktualnego sterownika NVIDIA. CUDA Runtime jest w instalatorze — nie musisz go instalować osobno.
 
@@ -272,26 +272,26 @@ jobs:
 
             ### Linux
 
-            - **Eskulap ASR (Vulkan)** — `.AppImage` (zalecany)
+            - **VoxMedic (Vulkan)** — `.AppImage` (zalecany)
               Wymaga sterownika Vulkan (Mesa / NVIDIA / AMD).
               `sudo pacman -S vulkan-intel` / `vulkan-radeon` / `nvidia-utils` na Arch.
-            - **Eskulap ASR (CPU)** — fallback dla headless / VM / minimalnych środowisk.
+            - **VoxMedic (CPU)** — fallback dla headless / VM / minimalnych środowisk.
 
             `chmod +x` na pliku AppImage przed uruchomieniem.
 
             ### macOS
 
-            - **Apple Silicon** — `Eskulap.ASR_<ver>_aarch64.dmg`
-            - **Intel** — `Eskulap.ASR_<ver>_x64.dmg`
+            - **Apple Silicon** — `VoxMedic_<ver>_aarch64.dmg`
+            - **Intel** — `VoxMedic_<ver>_x64.dmg`
 
             Aplikacja jest **ad-hoc signed** (bez certyfikatu Apple Developer $99/rok),
             więc macOS Gatekeeper przy pierwszym uruchomieniu pokaże dialog
-            *"Rzecz »Eskulap ASR« nie została otwarta — Apple nie może zweryfikować..."*.
+            *"Rzecz »VoxMedic« nie została otwarta — Apple nie może zweryfikować..."*.
 
             **Rozwiązanie (jedna komenda w Terminalu):**
 
             ```bash
-            sudo xattr -cr "/Applications/Eskulap ASR.app"
+            sudo xattr -cr "/Applications/VoxMedic.app"
             ```
 
             To usuwa atrybut `com.apple.quarantine` który macOS dokleja każdemu
@@ -303,7 +303,7 @@ jobs:
             1. Kliknij **Gotowe** na dialogu
             2. **Ustawienia systemowe** → **Prywatność i bezpieczeństwo**
             3. Przewiń na sam dół → sekcja **Bezpieczeństwo**
-            4. Przy linii *"Aplikacja »Eskulap ASR« została zablokowana..."* kliknij **Otwórz mimo to**
+            4. Przy linii *"Aplikacja »VoxMedic« została zablokowana..."* kliknij **Otwórz mimo to**
             5. Wpisz hasło → uruchom aplikację jeszcze raz
 
             Na macOS Sequoia (15+) sam `xattr` może nie wystarczyć — wtedy
@@ -317,7 +317,7 @@ jobs:
 
             ## Model
 
-            [`lion-ai/eskulap-asr-turbo-beta`](https://huggingface.co/lion-ai/eskulap-asr-turbo-beta) — fine-tuned whisper-large-v3-turbo dla polskiej mowy medycznej (Q8_0 quantization).
+            [`lion-ai/VoxMedic-turbo-beta`](https://huggingface.co/lion-ai/VoxMedic-turbo-beta) — fine-tuned whisper-large-v3-turbo dla polskiej mowy medycznej (Q8_0 quantization).
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

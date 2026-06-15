@@ -1,6 +1,6 @@
 <script lang="ts">
   import { invoke } from "@tauri-apps/api/core";
-  import { ESKULAP_LICENSE_FULL_TEXT, ESKULAP_LICENSE_NAME } from "./eskulap-license";
+  import { VOXMEDIC_LICENSE_FULL_TEXT, VOXMEDIC_LICENSE_NAME } from "./voxmedic-license";
 
   let {
     repoId,
@@ -67,9 +67,9 @@
       </section>
 
       <details class="full-license">
-        <summary>Pełna treść licencji ({ESKULAP_LICENSE_NAME})</summary>
+        <summary>Pełna treść licencji ({VOXMEDIC_LICENSE_NAME})</summary>
         <div class="full-license-text">
-          <pre>{ESKULAP_LICENSE_FULL_TEXT}</pre>
+          <pre>{VOXMEDIC_LICENSE_FULL_TEXT}</pre>
         </div>
       </details>
 

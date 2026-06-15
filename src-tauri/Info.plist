@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Eskulap ASR używa mikrofonu do transkrypcji dyktowania medycznego na tekst.</string>
+    <string>VoxMedic używa mikrofonu do transkrypcji dyktowania medycznego na tekst.</string>
 </dict>
 </plist>

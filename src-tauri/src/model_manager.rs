@@ -106,10 +106,10 @@ pub mod whisper {
     use super::*;
 
     pub const MODEL_URL: &str =
-        "https://huggingface.co/lion-ai/eskulap-asr-turbo-beta/resolve/main/ggml-model-q8_0.bin";
-    pub const MODEL_FILENAME: &str = "eskulap-asr-turbo-q8.bin";
+        "https://huggingface.co/lion-ai/VoxMedic-turbo-beta/resolve/main/ggml-model-q8_0.bin";
+    pub const MODEL_FILENAME: &str = "voxmedic-turbo-q8.bin";
     pub const STAGE: &str = "whisper";
-    pub const REPO_ID: &str = "lion-ai/eskulap-asr-turbo-beta";
+    pub const REPO_ID: &str = "lion-ai/VoxMedic-turbo-beta";
 
     pub fn model_path(app: &tauri::AppHandle) -> PathBuf {
         models_dir(app).join(MODEL_FILENAME)

@@ -40,7 +40,7 @@
 
 <header class="app-header">
   <div class="title-group">
-    <span class="app-name">Eskulap ASR</span>
+    <span class="app-name">VoxMedic</span>
     {#if info?.version}
       <span class="version-badge" title="Wersja serwera">v{info.version}</span>
     {/if}

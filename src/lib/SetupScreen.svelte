@@ -161,12 +161,12 @@
         <line x1="12" y1="19" x2="12" y2="22"/>
       </svg>
     </div>
-    <h1>Eskulap ASR</h1>
+    <h1>VoxMedic</h1>
     <p class="subtitle">Transkrypcja mowy medycznej + szablony notatek</p>
 
     <div class="models">
       <div class="model-row">
-        <span class="model-name">lion-ai/eskulap-asr-turbo-beta</span>
+        <span class="model-name">lion-ai/VoxMedic-turbo-beta</span>
         <span class="model-quant">Q8_0 · ~800 MB</span>
       </div>
       {#if llmEnabled}

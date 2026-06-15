@@ -116,8 +116,8 @@
               <span class="step-num">4</span>
               <span class="step-body">
                 <strong>Wróć do tej aplikacji — pojawi się Twoje konto.</strong>
-                Następnie aplikacja poprosi o zaakceptowanie licencji Eskulap
-                ASR (jednym kliknięciem na stronie modelu) i pobierze model.
+                Następnie aplikacja poprosi o zaakceptowanie licencji VoxMedic
+                (jednym kliknięciem na stronie modelu) i pobierze model.
               </span>
             </li>
           </ol>
@@ -152,7 +152,7 @@
         </label>
         <p class="hint">
           Wygeneruj token z dostępem do
-          <code>lion-ai/eskulap-asr-turbo-beta</code> na
+          <code>lion-ai/VoxMedic-turbo-beta</code> na
           <span class="mono">huggingface.co/settings/tokens</span>.
         </p>
         {#if error}<p class="error">{error}</p>{/if}

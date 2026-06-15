@@ -1402,42 +1402,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dea2df4cf52843e0452895c455a1a2cfbb842a1e7329671acf418fdc53ed4c59"
 
 [[package]]
-name = "eskulap-asr"
-version = "0.4.5"
-dependencies = [
- "axum",
- "base64 0.22.1",
- "chrono",
- "cpal",
- "dirs 5.0.1",
- "env_logger",
- "futures-util",
- "hex",
- "hound",
- "keyring",
- "llama-cpp-4",
- "log",
- "num_cpus",
- "rand 0.8.6",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2",
- "sysinfo",
- "tauri",
- "tauri-build",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-dialog",
- "tauri-plugin-log",
- "tauri-plugin-opener",
- "tokio",
- "tower-http",
- "url",
- "uuid",
- "whisper-rs",
-]
-
-[[package]]
 name = "event-listener"
 version = "5.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5993,6 +5957,42 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "voxmedic"
+version = "0.5.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "chrono",
+ "cpal",
+ "dirs 5.0.1",
+ "env_logger",
+ "futures-util",
+ "hex",
+ "hound",
+ "keyring",
+ "llama-cpp-4",
+ "log",
+ "num_cpus",
+ "rand 0.8.6",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sysinfo",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-dialog",
+ "tauri-plugin-log",
+ "tauri-plugin-opener",
+ "tokio",
+ "tower-http",
+ "url",
+ "uuid",
+ "whisper-rs",
+]
 
 [[package]]
 name = "vswhom"

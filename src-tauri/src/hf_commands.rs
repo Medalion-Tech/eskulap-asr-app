@@ -118,7 +118,7 @@ mod tests {
 
     #[test]
     fn repo_id_validation() {
-        assert!(is_valid_repo_id("lion-ai/eskulap-asr-turbo-beta"));
+        assert!(is_valid_repo_id("lion-ai/VoxMedic-turbo-beta"));
         assert!(is_valid_repo_id("unsloth/gemma-4-E4B-it-GGUF"));
         assert!(!is_valid_repo_id(""));
         assert!(!is_valid_repo_id("no-slash"));
