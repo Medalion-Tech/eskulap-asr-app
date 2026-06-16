@@ -141,21 +141,15 @@ jobs:
           Add-Content $env:GITHUB_ENV "VULKAN_SDK=C:\VulkanSDK\$ver"
           Add-Content $env:GITHUB_PATH "C:\VulkanSDK\$ver\Bin"
 
-      # Shorten the cargo target dir for Vulkan builds. Without this, the
+      # Shorten the cargo target dir for Windows builds. Without this, the
       # default target dir `D:\a\eskulap-asr-app\eskulap-asr-app\src-tauri\target\`
-      # (52 chars) plus the deeply nested vulkan-shaders-gen ExternalProject
-      # subtree (vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles
-      # /CMakeScratch/TryCompile-XXX/CMakeFiles/cmTC_XXX.dir/) pushes the
-      # object-file directory to 256 characters, which:
-      #   - exceeds CMake's CMAKE_OBJECT_PATH_MAX default of 250 chars (emits
-      #     a warning and may produce broken paths internally), and
-      #   - leaves cl.exe too little headroom when writing the .pdb file,
-      #     producing "fatal error C1041: cannot open program database".
-      # Moving to C:\t (5 chars) saves 47 chars and drops the longest path
-      # well under both limits. Only needed for Vulkan because it's the only
-      # backend that adds a deeply nested ExternalProject subtree.
-      - name: Shorten cargo target dir (Windows Vulkan)
-        if: matrix.label == 'windows-x64-vulkan'
+      # (52 chars) plus deeply nested build subtrees (vulkan-shaders-gen
+      # ExternalProject or NSIS/WiX bundler output paths) pushes object files
+      # and installer staging files close to Windows' 260-character MAX_PATH
+      # limit. Moving to C:\t (5 chars) saves 47 chars and drops the longest
+      # paths under the limit for both Vulkan and CUDA variants.
+      - name: Shorten cargo target dir (Windows Vulkan / CUDA)
+        if: matrix.label == 'windows-x64-vulkan' || matrix.label == 'windows-x64-cuda'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path "C:\t" -Force | Out-Null
